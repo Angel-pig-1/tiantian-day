@@ -5,7 +5,7 @@ const schedule = [
   { start: '11:30', end: '12:00', title: '收尾缓冲', detail: '记下下一步，不开新任务' },
   { start: '12:00', end: '13:00', title: '午餐 · 散步', detail: '清淡一些，主食和蛋白质要吃够' },
   { start: '13:00', end: '14:00', title: '午后缓冲', detail: '喝水，散步，慢慢进入午后' },
-  { start: '14:00', end: '14:50', title: '午睡一会儿', detail: '好好休息 50 分钟' },
+  { start: '14:00', end: '14:50', title: '午睡一会儿', detail: '好好休息 50 分钟哦' },
   { start: '14:50', end: '16:30', title: '阅读 · 修改', detail: '精读文献，整理论证，推进研究计划' },
   { start: '16:30', end: '17:30', title: '自由支配', detail: '加餐、语言，或处理生活小事' },
   { start: '17:30', end: '18:30', title: '健身 · 恢复', detail: '按周表训练，状态不好就休息' },
@@ -25,12 +25,7 @@ const week = [
   { day: '周日', focus: '完全休息，可复盘 20 分钟', training: '休息', evening: '好好放松', note: '今天不用证明什么，休息本身就是安排。' }
 ];
 
-const photos = [
-  { src: 'assets/photo-1.webp', position: '50% 48%', mobilePosition: '58% 50%' },
-  { src: 'assets/photo-2.webp', position: '50% 43%', mobilePosition: '54% 50%' },
-  { src: 'assets/photo-3.webp', position: '50% 44%', mobilePosition: '50% 45%' },
-  { src: 'assets/photo-4.webp', position: '50% 43%', mobilePosition: '50% 44%' }
-];
+const photos = Array.from({ length: 4 }, (_, index) => ({ base: `assets/photo-${index + 1}` }));
 
 const minutes = time => {
   const [hours, mins] = time.split(':').map(Number);
@@ -72,7 +67,7 @@ function renderSchedule() {
   const timeline = document.querySelector('#timeline');
   timeline.innerHTML = schedule.map((item, index) => `
     <article class="schedule-item" data-index="${index}">
-      <time class="schedule-time">${item.start}—${item.end}</time>
+      <time class="schedule-time">${item.start}–${item.end}</time>
       <div class="schedule-copy">
         <h3>${item.shortTitle || item.title}</h3>
         <p>${item.detail}</p>
@@ -96,16 +91,18 @@ function updateNow() {
   document.querySelector('#next-time').textContent = next.start;
 
   document.querySelectorAll('.schedule-item').forEach((element, index) => {
+    const isPast = index < state.index && state.index !== schedule.length - 1;
     element.classList.toggle('is-current', index === state.index);
-    element.classList.toggle('is-past', index < state.index && state.index !== schedule.length - 1);
-    element.querySelector('.schedule-state').textContent = index === state.index ? '进行中' : index < state.index && state.index !== schedule.length - 1 ? '已完成' : '';
+    element.classList.toggle('is-past', isPast);
+    element.querySelector('.schedule-state').textContent = index === state.index ? '进行中' : isPast ? '已完成' : '';
     if (index === state.index) element.setAttribute('aria-current', 'true');
     else element.removeAttribute('aria-current');
   });
 
   const completed = state.index === schedule.length - 1 ? 13 : state.index;
   document.querySelector('#completed-count').textContent = `${completed} / ${schedule.length}`;
-  document.querySelector('#day-progress-bar').style.width = `${(state.index + state.progress / 100) / schedule.length * 100}%`;
+  const progress = (state.index + state.progress / 100) / schedule.length;
+  document.querySelector('#day-progress-bar').style.transform = `scaleX(${progress})`;
 }
 
 function renderDate() {
@@ -117,27 +114,28 @@ function renderDate() {
 
 function renderWeek(selected = todayIndex()) {
   const tabs = document.querySelector('#week-tabs');
-  if (!tabs.children.length) {
-    week.forEach((item, index) => {
-      const button = document.createElement('button');
-      button.className = 'week-tab';
-      button.type = 'button';
-      button.id = `week-tab-${index}`;
-      button.setAttribute('role', 'tab');
-      button.setAttribute('aria-controls', 'week-panel');
-      button.innerHTML = `${item.day}${index === todayIndex() ? '<span class="today-dot" aria-label="今天"></span>' : ''}`;
-      button.addEventListener('click', () => selectWeekDay(index));
-      button.addEventListener('keydown', event => {
-        if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
-        event.preventDefault();
-        const direction = event.key === 'ArrowRight' ? 1 : -1;
-        const next = (index + direction + week.length) % week.length;
-        selectWeekDay(next);
-        tabs.children[next].focus();
-      });
-      tabs.appendChild(button);
+  week.forEach((item, index) => {
+    const button = document.createElement('button');
+    button.className = 'week-tab';
+    button.type = 'button';
+    button.id = `week-tab-${index}`;
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-controls', 'week-panel');
+    button.innerHTML = `${item.day}${index === todayIndex() ? '<span class="today-dot" aria-hidden="true"></span><span class="sr-only">今天</span>' : ''}`;
+    button.addEventListener('click', () => selectWeekDay(index));
+    button.addEventListener('keydown', event => {
+      let next = index;
+      if (event.key === 'ArrowLeft') next = (index - 1 + week.length) % week.length;
+      else if (event.key === 'ArrowRight') next = (index + 1) % week.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = week.length - 1;
+      else if (!['Enter', ' ', 'Spacebar'].includes(event.key)) return;
+      event.preventDefault();
+      selectWeekDay(next);
+      tabs.children[next].focus();
     });
-  }
+    tabs.appendChild(button);
+  });
   selectWeekDay(selected, false);
 }
 
@@ -163,54 +161,63 @@ function selectWeekDay(index, animate = true) {
     <article class="week-card">
       <span class="week-number">晚间安排</span>
       <h3>${item.evening}</h3>
-      <p>把夜晚留给喜欢的事，到了 23:00 就安心休息。</p>
+      <p>把夜晚留给喜欢的事，到了 23:00 就安心休息哦。</p>
     </article>
   `;
-  if (animate) {
+  if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     panel.classList.remove('is-changing');
     requestAnimationFrame(() => panel.classList.add('is-changing'));
   }
 }
 
-const heroImages = [...document.querySelectorAll('.hero-photo')];
+const heroPictures = [...document.querySelectorAll('.hero-picture')];
 const dotsContainer = document.querySelector('#photo-dots');
-let photoIndex = Math.floor(Math.random() * photos.length);
-let visibleImage = 0;
-let photoTimer;
+let photoIndex = 0;
+let visiblePicture = 0;
+let photoRequest = 0;
 
-function applyPhotoPosition(image, photo) {
-  image.style.objectPosition = window.matchMedia('(max-width: 640px)').matches ? photo.mobilePosition : photo.position;
+function updatePhotoDots() {
+  [...dotsContainer.children].forEach((dot, index) => {
+    dot.classList.toggle('active', index === photoIndex);
+    if (index === photoIndex) dot.setAttribute('aria-current', 'true');
+    else dot.removeAttribute('aria-current');
+  });
 }
 
-function setPhoto(index, userInitiated = false) {
-  const nextImage = heroImages[1 - visibleImage];
-  const currentImage = heroImages[visibleImage];
+function setPictureSources(picture, photo) {
+  const sources = picture.querySelectorAll('source');
+  sources[0].srcset = `${photo.base}-mobile.avif`;
+  sources[1].srcset = `${photo.base}-desktop.avif`;
+  sources[2].srcset = `${photo.base}-mobile.webp`;
+  const image = picture.querySelector('img');
+  image.src = `${photo.base}-desktop.webp`;
+  return image;
+}
+
+async function setPhoto(index) {
+  if (index === photoIndex && heroPictures[visiblePicture].dataset.index === String(index)) return;
+  const request = ++photoRequest;
+  const nextPicture = heroPictures[1 - visiblePicture];
+  const currentPicture = heroPictures[visiblePicture];
+  const nextImage = setPictureSources(nextPicture, photos[index]);
+  try {
+    await nextImage.decode();
+  } catch {
+    return;
+  }
+  if (request !== photoRequest) return;
+  nextPicture.dataset.index = String(index);
+  nextPicture.classList.add('is-visible');
+  currentPicture.classList.remove('is-visible');
+  visiblePicture = 1 - visiblePicture;
   photoIndex = index;
-  nextImage.src = photos[index].src;
-  applyPhotoPosition(nextImage, photos[index]);
-  const reveal = () => {
-    nextImage.classList.add('is-visible');
-    currentImage.classList.remove('is-visible');
-    visibleImage = 1 - visibleImage;
-  };
-  if (nextImage.complete) reveal();
-  else nextImage.addEventListener('load', reveal, { once: true });
-  [...dotsContainer.children].forEach((dot, dotIndex) => {
-    dot.classList.toggle('active', dotIndex === index);
-    dot.setAttribute('aria-current', dotIndex === index ? 'true' : 'false');
-  });
-  if (userInitiated) restartPhotoTimer();
+  updatePhotoDots();
 }
 
 function randomPhoto() {
   let next = photoIndex;
   while (next === photoIndex) next = Math.floor(Math.random() * photos.length);
-  setPhoto(next, true);
-}
-
-function restartPhotoTimer() {
-  window.clearInterval(photoTimer);
-  photoTimer = window.setInterval(randomPhoto, 12000);
+  setPhoto(next);
 }
 
 function initPhotos() {
@@ -219,25 +226,20 @@ function initPhotos() {
     dot.type = 'button';
     dot.className = 'photo-dot';
     dot.setAttribute('aria-label', `显示第 ${index + 1} 张照片`);
-    dot.addEventListener('click', () => setPhoto(index, true));
+    dot.addEventListener('click', () => setPhoto(index));
     dotsContainer.appendChild(dot);
-    if (index > 0) {
-      const preload = new Image();
-      preload.src = photo.src;
-    }
   });
-  heroImages[0].src = photos[photoIndex].src;
-  applyPhotoPosition(heroImages[0], photos[photoIndex]);
-  [...dotsContainer.children].forEach((dot, index) => dot.classList.toggle('active', index === photoIndex));
+  updatePhotoDots();
   document.querySelector('#shuffle-photo').addEventListener('click', randomPhoto);
-  document.addEventListener('visibilitychange', () => document.hidden ? window.clearInterval(photoTimer) : restartPhotoTimer());
-  window.matchMedia('(max-width: 640px)').addEventListener('change', () => {
-    heroImages.forEach(image => {
-      const index = photos.findIndex(photo => image.src.endsWith(photo.src));
-      if (index >= 0) applyPhotoPosition(image, photos[index]);
+  const preloadRemaining = () => {
+    const variant = window.matchMedia('(max-width: 639px)').matches ? 'mobile' : 'desktop';
+    photos.slice(1).forEach(photo => {
+      const image = new Image();
+      image.src = `${photo.base}-${variant}.webp`;
     });
-  });
-  restartPhotoTimer();
+  };
+  if ('requestIdleCallback' in window) window.requestIdleCallback(preloadRemaining, { timeout: 4000 });
+  else window.setTimeout(preloadRemaining, 1500);
 }
 
 function initNavigation() {
@@ -246,7 +248,12 @@ function initNavigation() {
   const observer = new IntersectionObserver(entries => {
     const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
     if (!visible) return;
-    links.forEach(link => link.classList.toggle('active', link.getAttribute('href') === `#${visible.target.id}`));
+    links.forEach(link => {
+      const isCurrent = link.getAttribute('href') === `#${visible.target.id}`;
+      link.classList.toggle('active', isCurrent);
+      if (isCurrent) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
   }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .1, .5] });
   sections.forEach(section => observer.observe(section));
 }

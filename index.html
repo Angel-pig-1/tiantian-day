@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f7f4f1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F5F5F7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0A0A0B" media="(prefers-color-scheme: dark)">
   <meta name="description" content="天天的一天，认真生活，也好好休息。">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -12,29 +14,37 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/icon-180.png">
   <link rel="icon" href="assets/icon-192.png">
-  <link rel="preload" as="image" href="assets/photo-1.webp">
+  <link rel="preload" as="image" href="assets/photo-1-mobile.avif" type="image/avif" media="(max-width: 639px)">
+  <link rel="preload" as="image" href="assets/photo-1-desktop.avif" type="image/avif" media="(min-width: 640px)">
   <link rel="stylesheet" href="styles.css">
   <title>天天的一天</title>
 </head>
 <body>
   <header class="site-header" id="top">
-    <a class="brand" href="#now" aria-label="回到此刻">
-      <span class="brand-mark">T</span>
-      <span>天天的一天</span>
-    </a>
+    <a class="brand" href="#now" aria-label="回到此刻">天天的一天</a>
     <nav class="desktop-nav" aria-label="主要导航">
-      <a class="nav-link active" href="#now">此刻</a>
+      <a class="nav-link active" href="#now" aria-current="page">此刻</a>
       <a class="nav-link" href="#day">一天</a>
       <a class="nav-link" href="#week">一周</a>
     </nav>
-    <span class="header-note">我在这里，为你骄傲</span>
+    <span class="header-note">我在这里，为你骄傲呀</span>
   </header>
 
   <main>
     <section class="hero" id="now" aria-labelledby="current-title">
       <div class="photo-background" aria-hidden="true">
-        <img class="hero-photo is-visible" src="assets/photo-1.webp" alt="" fetchpriority="high">
-        <img class="hero-photo" alt="">
+        <picture class="hero-picture is-visible" data-index="0">
+          <source media="(max-width: 639px)" type="image/avif" srcset="assets/photo-1-mobile.avif">
+          <source type="image/avif" srcset="assets/photo-1-desktop.avif">
+          <source media="(max-width: 639px)" type="image/webp" srcset="assets/photo-1-mobile.webp">
+          <img class="hero-photo" src="assets/photo-1-desktop.webp" width="1600" height="1000" alt="" fetchpriority="high">
+        </picture>
+        <picture class="hero-picture">
+          <source media="(max-width: 639px)" type="image/avif">
+          <source type="image/avif">
+          <source media="(max-width: 639px)" type="image/webp">
+          <img class="hero-photo" width="1600" height="1000" alt="">
+        </picture>
       </div>
       <div class="hero-wash" aria-hidden="true"></div>
 
@@ -50,27 +60,24 @@
             <h1 id="current-title">起床，迎接今天</h1>
             <p id="current-detail">喝温水，晒一会儿太阳</p>
           </div>
-          <a class="primary-button" href="#day">
-            看看今天
-            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
-          </a>
-        </div>
-
-        <div class="hero-aside">
           <div class="next-card" id="next-card">
             <span class="next-label">接下来</span>
             <strong id="next-title">早餐 · 咖啡</strong>
             <span id="next-time">08:00</span>
           </div>
-          <div class="photo-controls" aria-label="背景照片控制">
-            <div class="photo-dots" id="photo-dots"></div>
-            <button class="icon-button" id="shuffle-photo" type="button" aria-label="换一张照片" title="换一张照片">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-            </button>
-          </div>
+          <a class="primary-button" href="#day">
+            看看今天
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+          </a>
         </div>
       </div>
-      <div class="scroll-hint" aria-hidden="true"><span></span></div>
+
+      <div class="photo-controls" aria-label="背景照片控制">
+        <div class="photo-dots" id="photo-dots"></div>
+        <button class="icon-button" id="shuffle-photo" type="button" aria-label="随机换一张照片" title="随机换一张照片">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+      </div>
     </section>
 
     <section class="section day-section" id="day" aria-labelledby="day-title">
@@ -79,7 +86,7 @@
           <p class="section-kicker">一天的基础节奏</p>
           <h2 id="day-title">专注，也留白。</h2>
         </div>
-        <p class="section-intro">07:40 起床 · 23:00 入睡<br>午后好好休息 50 分钟</p>
+        <p class="section-intro">07:40 起床 · 23:00 入睡<br> 午后好好休息 50 分钟</p>
       </div>
 
       <div class="day-layout">
@@ -102,11 +109,11 @@
           <p class="section-kicker">一周安排</p>
           <h2 id="week-title">慢慢来，反而快。</h2>
         </div>
-        <p class="section-intro">每周各有重点，<br>也给自己喘息的空间。</p>
+        <p class="section-intro">每周各有重点，<br>也给自己喘息的空间哦。</p>
       </div>
 
       <div class="week-tabs" id="week-tabs" role="tablist" aria-label="选择星期"></div>
-      <div class="week-panel" id="week-panel" role="tabpanel" aria-live="polite"></div>
+      <div class="week-panel" id="week-panel" role="tabpanel" aria-live="polite" tabindex="0"></div>
     </section>
 
     <section class="section care-section" aria-labelledby="care-title">
@@ -135,20 +142,22 @@
         <article class="care-card">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
           <h3>不舒服时</h3>
-          <p>没睡好就不健身<br>记得找格格</p>
+          <p>没睡好就不健身<br>记得来找格格哦</p>
         </article>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <span class="footer-mark">T</span>
-    <p>认认真真生活，开开心心相爱。</p>
+    <div class="footer-sentiment">
+      <p>认认真真生活，开开心心相爱。</p>
+      <p class="footer-note">我在这里，为你骄傲呀</p>
+    </div>
     <a href="#now">回到此刻 ↑</a>
   </footer>
 
   <nav class="mobile-nav" aria-label="移动端导航">
-    <a class="mobile-nav-link active" href="#now">
+    <a class="mobile-nav-link active" href="#now" aria-current="page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
       <span>此刻</span>
     </a>

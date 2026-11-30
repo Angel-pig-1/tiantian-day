@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v2';
+const CACHE = 'tiantian-day-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -8,10 +8,10 @@ const ASSETS = [
   './assets/icon-180.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
-  './assets/photo-1.webp',
-  './assets/photo-2.webp',
-  './assets/photo-3.webp',
-  './assets/photo-4.webp'
+  './assets/photo-1-desktop.avif',
+  './assets/photo-1-desktop.webp',
+  './assets/photo-1-mobile.avif',
+  './assets/photo-1-mobile.webp'
 ];
 
 self.addEventListener('install', event => {
@@ -26,15 +26,30 @@ self.addEventListener('activate', event => {
   );
 });
 
+async function networkFirstPage(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const response = await fetch(request);
+    if (response.ok) await cache.put('./index.html', response.clone());
+    return response;
+  } catch {
+    return (await cache.match('./index.html')) || Response.error();
+  }
+}
+
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(networkFirstPage(event.request));
+    return;
+  }
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then(cached => {
-      const network = fetch(event.request).then(response => {
+    caches.match(event.request).then(cached => {
+      if (cached) return cached;
+      return fetch(event.request).then(response => {
         if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
         return response;
       });
-      return cached || network;
     })
   );
 });
