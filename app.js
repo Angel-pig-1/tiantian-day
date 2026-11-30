@@ -171,6 +171,7 @@ function selectWeekDay(index, animate = true) {
 }
 
 const heroPictures = [...document.querySelectorAll('.hero-picture')];
+const ambientImage = document.querySelector('.ambient-image');
 const dotsContainer = document.querySelector('#photo-dots');
 let photoIndex = 0;
 let visiblePicture = 0;
@@ -211,6 +212,7 @@ async function setPhoto(index) {
   currentPicture.classList.remove('is-visible');
   visiblePicture = 1 - visiblePicture;
   photoIndex = index;
+  ambientImage.style.backgroundImage = `url("${photos[index].base}-desktop.webp")`;
   updatePhotoDots();
 }
 
