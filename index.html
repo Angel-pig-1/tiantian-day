@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f4f1">
+  <meta name="description" content="天天的一天，认真生活，也好好休息。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="天天的一天">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/icon-180.png">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="preload" as="image" href="assets/photo-1.webp">
+  <link rel="stylesheet" href="styles.css">
+  <title>天天的一天</title>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <a class="brand" href="#now" aria-label="回到此刻">
+      <span class="brand-mark">T</span>
+      <span>天天的一天</span>
+    </a>
+    <nav class="desktop-nav" aria-label="主要导航">
+      <a class="nav-link active" href="#now">此刻</a>
+      <a class="nav-link" href="#day">一天</a>
+      <a class="nav-link" href="#week">一周</a>
+    </nav>
+    <span class="header-note">我在这里，为你骄傲</span>
+  </header>
+
+  <main>
+    <section class="hero" id="now" aria-labelledby="current-title">
+      <div class="photo-background" aria-hidden="true">
+        <img class="hero-photo is-visible" src="assets/photo-1.webp" alt="" fetchpriority="high">
+        <img class="hero-photo" alt="">
+      </div>
+      <div class="hero-wash" aria-hidden="true"></div>
+
+      <div class="hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow" id="today-label">今天，也照顾好自己</p>
+          <time class="clock" id="clock">07:40</time>
+          <div class="current-block">
+            <div class="current-meta">
+              <span class="live-dot" aria-hidden="true"></span>
+              <span id="current-status">现在 · 至 08:00</span>
+            </div>
+            <h1 id="current-title">起床，迎接今天</h1>
+            <p id="current-detail">喝温水，晒一会儿太阳</p>
+          </div>
+          <a class="primary-button" href="#day">
+            看看今天
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>
+          </a>
+        </div>
+
+        <div class="hero-aside">
+          <div class="next-card" id="next-card">
+            <span class="next-label">接下来</span>
+            <strong id="next-title">早餐 · 咖啡</strong>
+            <span id="next-time">08:00</span>
+          </div>
+          <div class="photo-controls" aria-label="背景照片控制">
+            <div class="photo-dots" id="photo-dots"></div>
+            <button class="icon-button" id="shuffle-photo" type="button" aria-label="换一张照片" title="换一张照片">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="scroll-hint" aria-hidden="true"><span></span></div>
+    </section>
+
+    <section class="section day-section" id="day" aria-labelledby="day-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">一天的基础节奏</p>
+          <h2 id="day-title">专注，也留白。</h2>
+        </div>
+        <p class="section-intro">07:40 起床 · 23:00 入睡<br>午后好好休息 50 分钟</p>
+      </div>
+
+      <div class="day-layout">
+        <aside class="day-summary">
+          <div class="summary-card">
+            <span class="summary-label">今日节奏</span>
+            <strong id="completed-count">0 / 14</strong>
+            <p>已经走过的小事</p>
+            <div class="day-progress" aria-hidden="true"><span id="day-progress-bar"></span></div>
+            <blockquote>先相信自己，<br>再去相信这个世界。</blockquote>
+          </div>
+        </aside>
+        <div class="timeline" id="timeline" aria-label="今日作息"></div>
+      </div>
+    </section>
+
+    <section class="section week-section" id="week" aria-labelledby="week-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">一周安排</p>
+          <h2 id="week-title">慢慢来，反而快。</h2>
+        </div>
+        <p class="section-intro">每周各有重点，<br>也给自己喘息的空间。</p>
+      </div>
+
+      <div class="week-tabs" id="week-tabs" role="tablist" aria-label="选择星期"></div>
+      <div class="week-panel" id="week-panel" role="tabpanel" aria-live="polite"></div>
+    </section>
+
+    <section class="section care-section" aria-labelledby="care-title">
+      <div class="section-heading compact-heading">
+        <div>
+          <p class="section-kicker">格格的小叮嘱</p>
+          <h2 id="care-title">健健康康。</h2>
+        </div>
+      </div>
+      <div class="care-grid">
+        <article class="care-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h12v6a6 6 0 0 1-6 6 6 6 0 0 1-6-6V8ZM16 9h2a3 3 0 0 1 0 6h-2M3 4h14"/></svg>
+          <h3>咖啡</h3>
+          <p>每天一杯，低因优先<br>早餐后喝</p>
+        </article>
+        <article class="care-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3 8 0M9 3v5l-3 5v7h12v-7l-3-5V3M6 14h12"/></svg>
+          <h3>汽水与酒</h3>
+          <p>汽水每月一两次<br>12 月暂停饮酒</p>
+        </article>
+        <article class="care-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg>
+          <h3>防头痛</h3>
+          <p>固定睡眠和三餐<br>防冷风吹</p>
+        </article>
+        <article class="care-card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+          <h3>不舒服时</h3>
+          <p>没睡好就不健身<br>记得找格格</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span class="footer-mark">T</span>
+    <p>认认真真生活，开开心心相爱。</p>
+    <a href="#now">回到此刻 ↑</a>
+  </footer>
+
+  <nav class="mobile-nav" aria-label="移动端导航">
+    <a class="mobile-nav-link active" href="#now">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>
+      <span>此刻</span>
+    </a>
+    <a class="mobile-nav-link" href="#day">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2"/></svg>
+      <span>一天</span>
+    </a>
+    <a class="mobile-nav-link" href="#week">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4M17 3v4M3 10h18"/></svg>
+      <span>一周</span>
+    </a>
+  </nav>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
