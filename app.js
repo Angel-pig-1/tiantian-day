@@ -247,17 +247,48 @@ function initPhotos() {
 function initNavigation() {
   const links = [...document.querySelectorAll('.nav-link, .mobile-nav-link')];
   const sections = ['now', 'day', 'week'].map(id => document.getElementById(id));
-  const observer = new IntersectionObserver(entries => {
-    const visible = entries.filter(entry => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!visible) return;
+  let ticking = false;
+  let navigationLockedUntil = 0;
+  let navigationLockTimer;
+
+  function setActive(id) {
     links.forEach(link => {
-      const isCurrent = link.getAttribute('href') === `#${visible.target.id}`;
+      const isCurrent = link.getAttribute('href') === `#${id}`;
       link.classList.toggle('active', isCurrent);
       if (isCurrent) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
-  }, { rootMargin: '-20% 0px -55% 0px', threshold: [0, .1, .5] });
-  sections.forEach(section => observer.observe(section));
+  }
+
+  function syncWithScroll() {
+    if (performance.now() < navigationLockedUntil) {
+      ticking = false;
+      return;
+    }
+    const position = window.scrollY + window.innerHeight * .35;
+    let current = 'now';
+    sections.forEach(section => {
+      if (section.offsetTop <= position) current = section.id;
+    });
+    setActive(current);
+    ticking = false;
+  }
+
+  links.forEach(link => {
+    link.addEventListener('click', () => {
+      setActive(link.getAttribute('href').slice(1));
+      navigationLockedUntil = performance.now() + 900;
+      window.clearTimeout(navigationLockTimer);
+      navigationLockTimer = window.setTimeout(syncWithScroll, 900);
+    });
+  });
+  window.addEventListener('scroll', () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(syncWithScroll);
+  }, { passive: true });
+  window.addEventListener('resize', syncWithScroll);
+  syncWithScroll();
 }
 
 renderSchedule();
