@@ -291,12 +291,153 @@ function initNavigation() {
   syncWithScroll();
 }
 
+function initLetter() {
+  const dialog = document.querySelector('#letter-dialog');
+  const sheet = document.querySelector('#letter-sheet');
+  const trigger = document.querySelector('#letter-open');
+  const closeButton = document.querySelector('#letter-close');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let built = false;
+  let writingFrames = [];
+  let writingTimers = [];
+  let closeTimer;
+  let gesture;
+
+  function buildLetter() {
+    if (built) return;
+    const body = document.querySelector('#letter-body');
+    letterLines.forEach(line => {
+      const row = document.createElement('div');
+      row.className = `handwritten-line ${line.name}`;
+      row.style.aspectRatio = `${line.width} / ${line.height}`;
+      row.setAttribute('aria-label', line.text);
+      const accessibleText = document.createElement('span');
+      accessibleText.className = 'sr-only';
+      accessibleText.textContent = line.text;
+      row.appendChild(accessibleText);
+      const image = document.createElement('img');
+      image.className = 'handwritten-glyph';
+      image.src = line.src;
+      image.width = line.width;
+      image.height = line.height;
+      image.alt = '';
+      image.draggable = false;
+      image.setAttribute('aria-hidden', 'true');
+      row.appendChild(image);
+      line.steps.forEach(position => writingFrames.push({ image, position }));
+      body.appendChild(row);
+    });
+    built = true;
+  }
+
+  function clearWriting() {
+    writingTimers.forEach(timer => window.clearTimeout(timer));
+    writingTimers = [];
+  }
+
+  async function writeLetter() {
+    clearWriting();
+    const images = [...dialog.querySelectorAll('.handwritten-glyph')];
+    images.forEach(image => {
+      image.style.clipPath = '';
+      image.style.opacity = '';
+    });
+    if (reduceMotion.matches) {
+      dialog.classList.remove('is-writing');
+      return;
+    }
+    dialog.classList.add('is-writing');
+    await Promise.all(images.map(image => image.decode().catch(() => {})));
+    if (!dialog.open) return;
+    writingFrames.forEach((frame, index) => {
+      writingTimers.push(window.setTimeout(() => {
+        frame.image.style.clipPath = `inset(0 ${100 - frame.position}% 0 0)`;
+      }, index * 85));
+    });
+  }
+
+  function updateScrollState() {
+    sheet.classList.toggle('is-scrollable', sheet.scrollHeight > sheet.clientHeight + 4);
+  }
+
+  function openLetter() {
+    if (dialog.open) return;
+    buildLetter();
+    window.clearTimeout(closeTimer);
+    dialog.classList.remove('is-closing');
+    document.body.classList.add('letter-open');
+    dialog.showModal();
+    updateScrollState();
+    writeLetter();
+  }
+
+  function closeLetter() {
+    if (!dialog.open || dialog.classList.contains('is-closing')) return;
+    clearWriting();
+    sheet.style.transform = '';
+    sheet.style.opacity = '';
+    sheet.style.transition = '';
+    dialog.classList.add('is-closing');
+    closeTimer = window.setTimeout(() => dialog.close(), reduceMotion.matches ? 0 : 160);
+  }
+
+  function resetGesture() {
+    gesture = undefined;
+    sheet.style.transform = '';
+    sheet.style.opacity = '';
+    sheet.style.transition = '';
+  }
+
+  trigger.addEventListener('click', openLetter);
+  closeButton.addEventListener('click', closeLetter);
+  dialog.addEventListener('cancel', event => {
+    event.preventDefault();
+    closeLetter();
+  });
+  dialog.addEventListener('click', event => {
+    if (event.target === dialog) closeLetter();
+  });
+  dialog.addEventListener('close', () => {
+    clearWriting();
+    document.body.classList.remove('letter-open');
+    dialog.classList.remove('is-closing', 'is-writing');
+    resetGesture();
+    trigger.focus();
+  });
+  sheet.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' || event.target.closest('#letter-close')) return;
+    const onHandle = event.target.closest('#letter-swipe-zone');
+    if (!onHandle && sheet.classList.contains('is-scrollable')) return;
+    gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, delta: 0 };
+    sheet.setPointerCapture(event.pointerId);
+    sheet.style.transition = 'none';
+  });
+  sheet.addEventListener('pointermove', event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const horizontal = Math.abs(event.clientX - gesture.x);
+    const vertical = event.clientY - gesture.y;
+    if (horizontal > Math.abs(vertical)) return;
+    gesture.delta = Math.min(0, vertical);
+    sheet.style.transform = `translateY(${gesture.delta}px)`;
+    sheet.style.opacity = String(Math.max(.55, 1 + gesture.delta / 400));
+  });
+  sheet.addEventListener('pointerup', event => {
+    if (!gesture || gesture.id !== event.pointerId) return;
+    const shouldClose = gesture.delta < -72;
+    resetGesture();
+    if (shouldClose) closeLetter();
+  });
+  sheet.addEventListener('pointercancel', resetGesture);
+  window.addEventListener('resize', updateScrollState);
+}
+
 renderSchedule();
 renderDate();
 renderWeek();
 updateNow();
 initPhotos();
 initNavigation();
+initLetter();
 window.setInterval(updateNow, 30000);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {

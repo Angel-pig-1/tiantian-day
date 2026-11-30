@@ -376,3 +376,139 @@ h2 { margin: 0; font-size: 30px; font-weight: 600; line-height: 1.2; letter-spac
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .hero-copy, .week-panel { transform: none !important; }
 }
+
+.letter-trigger {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: background-color 160ms, transform 100ms var(--ease-press);
+}
+.letter-trigger:hover { background: var(--accent-soft); }
+.letter-trigger:active { transform: translateY(-50%) scale(.97); }
+.letter-trigger svg { width: 21px; height: 21px; }
+body.letter-open { overflow: hidden; }
+.letter-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 20px 12px;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  color: #3B2C29;
+}
+.letter-dialog[open] { display: grid; place-items: center; }
+.letter-dialog::backdrop { background: rgba(20,12,15,.48); backdrop-filter: blur(18px) saturate(120%); -webkit-backdrop-filter: blur(18px) saturate(120%); }
+.letter-sheet {
+  position: relative;
+  width: min(100%, 760px);
+  max-height: 88svh;
+  padding: 44px 20px 32px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid rgba(255,255,255,.62);
+  border-radius: 24px;
+  background:
+    repeating-linear-gradient(0deg, transparent 0, transparent 47px, rgba(151,96,83,.09) 48px),
+    linear-gradient(135deg, rgba(255,253,247,.91), rgba(255,241,237,.78));
+  box-shadow: 0 24px 80px rgba(25,12,17,.24);
+  backdrop-filter: blur(30px) saturate(150%);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  touch-action: pan-y;
+  transition: transform 180ms var(--ease-standard), opacity 160ms;
+}
+.letter-sheet:not(.is-scrollable) { touch-action: none; }
+.letter-dialog.is-closing { opacity: 0; transition: opacity 160ms; }
+.letter-dialog.is-closing .letter-sheet { transform: translateY(-40px); opacity: 0; }
+.letter-swipe-zone { position: absolute; z-index: 2; top: 0; left: 50%; display: grid; place-items: center; width: 96px; height: 32px; transform: translateX(-50%); touch-action: none; cursor: grab; }
+.letter-swipe-zone span { width: 36px; height: 4px; border-radius: 4px; background: rgba(82,43,38,.28); }
+.letter-close {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255,255,255,.34);
+  color: #713046;
+  cursor: pointer;
+  transition: background-color 160ms, transform 100ms var(--ease-press);
+}
+.letter-close:hover { background: rgba(255,255,255,.66); }
+.letter-close:active { transform: scale(.97); }
+.letter-close svg { width: 20px; height: 20px; }
+.letter-body { position: relative; z-index: 1; }
+.handwritten-line { display: flex; flex-wrap: wrap; align-items: flex-end; min-height: 44px; margin: 0 0 8px; }
+.handwritten-line.salutation { margin-bottom: 20px; }
+.handwritten-line.signature { justify-content: flex-end; margin-top: 24px; padding-right: 20px; }
+.handwritten-line.date { justify-content: flex-end; min-height: 36px; padding-right: 12px; }
+.handwritten-glyph { display: block; flex: 0 0 auto; width: auto; max-width: none; height: 44px; object-fit: contain; opacity: 1; }
+.salutation .handwritten-glyph { height: 58px; }
+.signature .handwritten-glyph { height: 50px; }
+.date .handwritten-glyph { height: 40px; }
+.letter-dialog.is-writing .handwritten-glyph { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(3px); }
+.letter-dialog.is-writing .handwritten-glyph.is-written { opacity: 1; clip-path: inset(0 0 0 0); transform: translateY(0); transition: clip-path 280ms var(--ease-standard), opacity 180ms, transform 280ms var(--ease-standard); }
+
+@media (min-width: 640px) {
+  .site-header .brand { margin-left: 44px; margin-right: auto; }
+  .desktop-nav { position: absolute; left: 50%; transform: translateX(-50%); }
+  .letter-dialog { padding: 40px; }
+  .letter-sheet { padding: 48px 48px 40px; }
+  .handwritten-line { min-height: 52px; margin-bottom: 12px; }
+  .handwritten-glyph { height: 48px; }
+  .salutation .handwritten-glyph { height: 66px; }
+  .signature .handwritten-glyph { height: 56px; }
+  .date .handwritten-glyph { height: 44px; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .letter-sheet { border-color: rgba(255,255,255,.42); background: repeating-linear-gradient(0deg, transparent 0, transparent 47px, rgba(151,96,83,.08) 48px), linear-gradient(135deg, rgba(255,250,242,.88), rgba(244,226,222,.82)); }
+  .letter-close { background: rgba(255,255,255,.28); }
+  .letter-close:hover { background: rgba(255,255,255,.5); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .letter-dialog::backdrop { background: rgba(20,12,15,.72); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .letter-sheet { background: #FFF8F0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-dialog, .letter-sheet, .handwritten-glyph { transition: none !important; }
+  .letter-dialog.is-writing .handwritten-glyph { opacity: 1; clip-path: none; transform: none; }
+}
+
+.handwritten-line { display: block; width: 100%; min-height: 0; margin: 0 0 16px; padding: 0; }
+.handwritten-line.salutation { width: 142px; margin-bottom: 24px; }
+.handwritten-line.signature { width: 104px; min-height: 0; margin: 24px 0 12px auto; padding: 0; }
+.handwritten-line.date { width: 144px; min-height: 0; margin: 0 0 0 auto; padding: 0; }
+.handwritten-glyph, .salutation .handwritten-glyph, .signature .handwritten-glyph, .date .handwritten-glyph { display: block; width: 100%; height: auto; max-width: 100%; object-fit: contain; }
+.letter-dialog.is-writing .handwritten-glyph { opacity: 1; clip-path: inset(0 100% 0 0); transform: none; transition: clip-path 120ms var(--ease-standard); }
+
+@media (min-width: 640px) {
+  .handwritten-line { min-height: 0; margin-bottom: 20px; }
+  .handwritten-line.salutation { width: 172px; margin-bottom: 28px; }
+  .handwritten-line.signature { width: 124px; margin-top: 28px; }
+  .handwritten-line.date { width: 168px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .letter-dialog.is-writing .handwritten-glyph { opacity: 1; clip-path: none !important; transform: none; }
+}

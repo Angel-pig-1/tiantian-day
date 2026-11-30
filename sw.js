@@ -1,9 +1,10 @@
-const CACHE = 'tiantian-day-v5';
+const CACHE = 'tiantian-day-v6';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './letter.js',
   './manifest.webmanifest',
   './assets/icon-180.png',
   './assets/icon-192.png',
