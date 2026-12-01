@@ -418,6 +418,7 @@ function initLetter() {
     body.replaceChildren();
     writingFrames = [];
     if (item.kind === 'handwriting') (item.lines || letterLines).forEach(line => appendLine(body, line));
+    else if (item.parts) item.parts.forEach(part => appendLine(body, part, part.name));
     else appendLine(body, { ...item, text: `${item.title}。${item.preview}` }, 'drawing-line');
     sheet.scrollTop = 0;
     updateScrollState();

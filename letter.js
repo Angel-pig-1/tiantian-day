@@ -10,7 +10,12 @@ const letterArchive = [
     kind: 'drawing',
     src: 'assets/letter/note-today.webp',
     width: 1800,
-    height: 437
+    height: 437,
+    parts: [
+      { name: 'note-line-1', text: '今天晴晴长了新痘痘，有些难过，但是，天天眼里', src: 'assets/letter/note-line-1.webp', width: 1800, height: 170, steps: [12.18,16.36,20.55,24.73,28.91,33.09,37.27,41.45,45.64,49.82,54,58.18,62.36,66.55,70.73,74.91,79.09,83.27,87.45,91.64,95.82,100] },
+      { name: 'note-line-2', text: '的晴晴就是晴晴，无关你的变化，我都 love you!', src: 'assets/letter/note-line-2.webp', width: 1800, height: 150, steps: [3.7,7.41,11.11,14.81,18.52,22.22,25.93,29.63,33.33,37.04,40.74,44.44,48.15,51.85,55.56,59.26,62.96,66.67,70.37,74.07,77.78,81.48,85.19,88.89,92.59,96.3,100] },
+      { name: 'note-line-3', text: '天天爱你！', src: 'assets/letter/note-line-3.webp', width: 1800, height: 137, steps: [28,46,64,82,100] }
+    ]
   },
   {
     id: 'drawing',
@@ -22,7 +27,12 @@ const letterArchive = [
     kind: 'drawing',
     src: 'assets/letter/drawing.webp',
     width: 1380,
-    height: 650
+    height: 650,
+    parts: [
+      { name: 'drawing-title', text: '晴晴打工', src: 'assets/letter/drawing-title.webp', width: 515, height: 205, steps: [25,50,75,100] },
+      { name: 'drawing-art', text: '晴晴打工的兔子画', src: 'assets/letter/drawing-art.webp', width: 760, height: 650, steps: [20,40,60,80,100] },
+      { name: 'drawing-note', text: '加油！下班见', src: 'assets/letter/drawing-note.webp', width: 625, height: 215, steps: [16.67,33.33,50,66.67,83.33,100] }
+    ]
   },
   {
     id: 'first-letter',
