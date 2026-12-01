@@ -4,19 +4,19 @@ const letterArchive = [
     id: 'note-today',
     title: '今天的晴晴',
     preview: '无关你的变化，我都 love you! 天天爱你！',
-    date: '今天下午',
+    date: '2026.12.1 · 15:00',
     group: '2026 年 12 月',
     sort: '2026-12-01T16:00:00',
     kind: 'drawing',
     src: 'assets/letter/note-today.webp',
-    width: 3669,
-    height: 890
+    width: 1800,
+    height: 437
   },
   {
     id: 'drawing',
     title: '晴晴打工',
     preview: '加油！下班见',
-    date: '今天下午',
+    date: '2026.12.1 · 15:00',
     group: '2026 年 12 月',
     sort: '2026-12-01T15:00:00',
     kind: 'drawing',

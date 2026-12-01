@@ -532,8 +532,8 @@ body.letter-open { overflow: hidden; }
 .archive-card-title { display: block; font-size: 17px; font-weight: 600; }
 .archive-card-preview { display: block; overflow: hidden; margin-top: 4px; color: #6E625F; font-size: 14px; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
 .archive-card-date { color: #6E625F; font-size: 13px; font-weight: 500; white-space: nowrap; }
-.handwritten-line.drawing-line { width: 100%; margin: 0; overflow: hidden; border-radius: 12px; }
-.drawing-line .handwritten-glyph { border-radius: 12px; }
+.handwritten-line.drawing-line { width: 100%; margin: 0; overflow: visible; border-radius: 0; }
+.drawing-line .handwritten-glyph { border-radius: 0; }
 
 @media (max-width: 420px) {
   .archive-card { grid-template-columns: 24px minmax(0,1fr) 16px; gap: 12px; padding: 16px 12px; }
