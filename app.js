@@ -510,5 +510,18 @@ initLetter();
 window.setInterval(updateNow, 30000);
 
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', () => {
+    let canReloadOnUpdate = Boolean(navigator.serviceWorker.controller);
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!canReloadOnUpdate) {
+        canReloadOnUpdate = true;
+        return;
+      }
+      if (reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
 }

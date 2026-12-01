@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v7';
+const CACHE = 'tiantian-day-v8';
 const ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const ASSETS = [
   './assets/photo-1-mobile.avif',
   './assets/photo-1-mobile.webp'
 ];
+const CORE_FILES = ['styles.css', 'app.js', 'letter.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -27,21 +28,28 @@ self.addEventListener('activate', event => {
   );
 });
 
-async function networkFirstPage(request) {
+async function networkFirst(request, isPage) {
   const cache = await caches.open(CACHE);
+  const url = new URL(request.url);
+  url.search = '';
+  url.hash = '';
+  const cacheKey = isPage ? './index.html' : url.href;
   try {
     const response = await fetch(request);
-    if (response.ok) await cache.put('./index.html', response.clone());
+    if (response.ok) await cache.put(cacheKey, response.clone());
     return response;
   } catch {
-    return (await cache.match('./index.html')) || Response.error();
+    return (await cache.match(cacheKey)) || Response.error();
   }
 }
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
-  if (event.request.mode === 'navigate') {
-    event.respondWith(networkFirstPage(event.request));
+  const url = new URL(event.request.url);
+  const isPage = event.request.mode === 'navigate';
+  const isCore = CORE_FILES.some(file => url.pathname.endsWith(`/${file}`));
+  if (isPage || isCore) {
+    event.respondWith(networkFirst(event.request, isPage));
     return;
   }
   event.respondWith(

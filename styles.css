@@ -554,3 +554,5 @@ body.letter-open { overflow: hidden; }
   .handwritten-line.drawing-art { width: 60%; }
   .handwritten-line.drawing-note { width: 60%; }
 }
+
+.letter-dialog:not(.is-reading) .letter-back { display: none; }
