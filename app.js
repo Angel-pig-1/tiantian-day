@@ -25,7 +25,7 @@ const week = [
   { day: '周日', focus: '完全休息，可复盘 20 分钟', training: '休息', evening: '好好放松', note: '今天不用证明什么，休息本身就是安排。' }
 ];
 
-const photos = Array.from({ length: 4 }, (_, index) => ({ base: `assets/photo-${index + 1}` }));
+const photos = Array.from({ length: 5 }, (_, index) => ({ base: `assets/photo-${index + 1}` }));
 
 const minutes = time => {
   const [hours, mins] = time.split(':').map(Number);
@@ -296,38 +296,72 @@ function initLetter() {
   const sheet = document.querySelector('#letter-sheet');
   const trigger = document.querySelector('#letter-open');
   const closeButton = document.querySelector('#letter-close');
+  const backButton = document.querySelector('#letter-back');
+  const archiveView = document.querySelector('#archive-view');
+  const letterView = document.querySelector('#letter-view');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let built = false;
+  let archiveBuilt = false;
   let writingFrames = [];
   let writingTimers = [];
   let closeTimer;
   let gesture;
+  let selectedId;
 
-  function buildLetter() {
-    if (built) return;
-    const body = document.querySelector('#letter-body');
-    letterLines.forEach(line => {
-      const row = document.createElement('div');
-      row.className = `handwritten-line ${line.name}`;
-      row.style.aspectRatio = `${line.width} / ${line.height}`;
-      row.setAttribute('aria-label', line.text);
-      const accessibleText = document.createElement('span');
-      accessibleText.className = 'sr-only';
-      accessibleText.textContent = line.text;
-      row.appendChild(accessibleText);
-      const image = document.createElement('img');
-      image.className = 'handwritten-glyph';
-      image.src = line.src;
-      image.width = line.width;
-      image.height = line.height;
-      image.alt = '';
-      image.draggable = false;
-      image.setAttribute('aria-hidden', 'true');
-      row.appendChild(image);
-      line.steps.forEach(position => writingFrames.push({ image, position }));
-      body.appendChild(row);
+  function buildArchive() {
+    if (archiveBuilt) return;
+    const container = document.querySelector('#archive-groups');
+    const groups = new Map();
+    [...letterArchive].sort((a, b) => b.sort.localeCompare(a.sort)).forEach(item => {
+      if (!groups.has(item.group)) {
+        const section = document.createElement('section');
+        section.className = 'archive-group';
+        const heading = document.createElement('h4');
+        heading.textContent = item.group;
+        section.appendChild(heading);
+        groups.set(item.group, section);
+        container.appendChild(section);
+      }
+      const button = document.createElement('button');
+      button.className = 'archive-card';
+      button.type = 'button';
+      button.dataset.letterId = item.id;
+      button.setAttribute('aria-label', `阅读${item.title}，${item.date}`);
+      button.innerHTML = `
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+        <span class="archive-card-copy"><span class="archive-card-title">${item.title}</span><span class="archive-card-preview">${item.preview}</span></span>
+        <span class="archive-card-date">${item.date}</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+      `;
+      button.addEventListener('click', () => selectLetter(item.id));
+      groups.get(item.group).appendChild(button);
     });
-    built = true;
+    archiveBuilt = true;
+  }
+
+  function appendAccessibleText(row, text) {
+    const accessibleText = document.createElement('span');
+    accessibleText.className = 'sr-only';
+    accessibleText.textContent = text;
+    row.appendChild(accessibleText);
+  }
+
+  function appendLine(body, line, className = '') {
+    const row = document.createElement('div');
+    row.className = `handwritten-line ${line.name || 'drawing-line'} ${className}`.trim();
+    row.style.aspectRatio = `${line.width} / ${line.height}`;
+    row.setAttribute('aria-label', line.text);
+    appendAccessibleText(row, line.text);
+    const image = document.createElement('img');
+    image.className = 'handwritten-glyph';
+    image.src = line.src;
+    image.width = line.width;
+    image.height = line.height;
+    image.alt = '';
+    image.draggable = false;
+    image.setAttribute('aria-hidden', 'true');
+    row.appendChild(image);
+    (line.steps || [16, 36, 60, 82, 100]).forEach(position => writingFrames.push({ image, position }));
+    body.appendChild(row);
   }
 
   function clearWriting() {
@@ -337,7 +371,7 @@ function initLetter() {
 
   async function writeLetter() {
     clearWriting();
-    const images = [...dialog.querySelectorAll('.handwritten-glyph')];
+    const images = [...letterView.querySelectorAll('.handwritten-glyph')];
     images.forEach(image => {
       image.style.clipPath = '';
       image.style.opacity = '';
@@ -348,7 +382,7 @@ function initLetter() {
     }
     dialog.classList.add('is-writing');
     await Promise.all(images.map(image => image.decode().catch(() => {})));
-    if (!dialog.open) return;
+    if (!dialog.open || letterView.hidden) return;
     writingFrames.forEach((frame, index) => {
       writingTimers.push(window.setTimeout(() => {
         frame.image.style.clipPath = `inset(0 ${100 - frame.position}% 0 0)`;
@@ -357,18 +391,48 @@ function initLetter() {
   }
 
   function updateScrollState() {
-    sheet.classList.toggle('is-scrollable', sheet.scrollHeight > sheet.clientHeight + 4);
+    requestAnimationFrame(() => sheet.classList.toggle('is-scrollable', sheet.scrollHeight > sheet.clientHeight + 4));
+  }
+
+  function showArchive() {
+    clearWriting();
+    dialog.classList.remove('is-reading', 'is-writing');
+    letterView.hidden = true;
+    archiveView.hidden = false;
+    sheet.scrollTop = 0;
+    updateScrollState();
+  }
+
+  function selectLetter(id) {
+    const item = letterArchive.find(entry => entry.id === id);
+    if (!item) return;
+    clearWriting();
+    selectedId = id;
+    archiveView.hidden = true;
+    letterView.hidden = false;
+    dialog.classList.add('is-reading');
+    backButton.focus({ preventScroll: true });
+    document.querySelector('#letter-date').textContent = item.date;
+    document.querySelector('#letter-detail-title').textContent = item.title;
+    const body = document.querySelector('#letter-body');
+    body.replaceChildren();
+    writingFrames = [];
+    if (item.kind === 'handwriting') (item.lines || letterLines).forEach(line => appendLine(body, line));
+    else appendLine(body, { ...item, text: `${item.title}。${item.preview}` }, 'drawing-line');
+    sheet.scrollTop = 0;
+    updateScrollState();
+    writeLetter();
   }
 
   function openLetter() {
     if (dialog.open) return;
-    buildLetter();
+    buildArchive();
+    showArchive();
     window.clearTimeout(closeTimer);
     dialog.classList.remove('is-closing');
     document.body.classList.add('letter-open');
     dialog.showModal();
     updateScrollState();
-    writeLetter();
   }
 
   function closeLetter() {
@@ -390,6 +454,10 @@ function initLetter() {
 
   trigger.addEventListener('click', openLetter);
   closeButton.addEventListener('click', closeLetter);
+  backButton.addEventListener('click', () => {
+    showArchive();
+    document.querySelector(`[data-letter-id="${selectedId}"]`)?.focus();
+  });
   dialog.addEventListener('cancel', event => {
     event.preventDefault();
     closeLetter();
@@ -398,14 +466,14 @@ function initLetter() {
     if (event.target === dialog) closeLetter();
   });
   dialog.addEventListener('close', () => {
-    clearWriting();
+    showArchive();
     document.body.classList.remove('letter-open');
-    dialog.classList.remove('is-closing', 'is-writing');
+    dialog.classList.remove('is-closing');
     resetGesture();
     trigger.focus();
   });
   sheet.addEventListener('pointerdown', event => {
-    if (event.pointerType === 'mouse' || event.target.closest('#letter-close')) return;
+    if (event.pointerType === 'mouse' || event.target.closest('button')) return;
     const onHandle = event.target.closest('#letter-swipe-zone');
     if (!onHandle && sheet.classList.contains('is-scrollable')) return;
     gesture = { id: event.pointerId, x: event.clientX, y: event.clientY, delta: 0 };

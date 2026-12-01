@@ -179,11 +179,25 @@
   <dialog class="letter-dialog" id="letter-dialog" aria-labelledby="letter-title">
     <article class="letter-sheet" id="letter-sheet">
       <div class="letter-swipe-zone" id="letter-swipe-zone" aria-hidden="true"><span></span></div>
-      <button class="letter-close" id="letter-close" type="button" aria-label="关闭信件">
+      <button class="letter-back" id="letter-back" type="button" aria-label="返回恋爱档案">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        <span>档案</span>
+      </button>
+      <button class="letter-close" id="letter-close" type="button" aria-label="关闭恋爱档案">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
       </button>
-      <h2 class="sr-only" id="letter-title">天天写给晴晴的信</h2>
-      <div class="letter-body" id="letter-body"></div>
+      <h2 class="sr-only" id="letter-title">天天和晴晴的恋爱档案</h2>
+      <div class="archive-view" id="archive-view">
+        <p class="archive-kicker">天天 & 晴晴</p>
+        <h3>恋爱档案</h3>
+        <p class="archive-intro">把每一封信，都好好收藏。</p>
+        <div class="archive-groups" id="archive-groups"></div>
+      </div>
+      <div class="letter-view" id="letter-view" hidden>
+        <p class="letter-date" id="letter-date"></p>
+        <h3 class="sr-only" id="letter-detail-title"></h3>
+        <div class="letter-body" id="letter-body"></div>
+      </div>
     </article>
   </dialog>
 
