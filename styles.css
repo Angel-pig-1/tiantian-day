@@ -563,3 +563,9 @@ body.letter-open { overflow: hidden; }
 @media (min-width: 640px) {
   .handwritten-line.believe-art { width: 38%; }
 }
+
+.archive-card-author { display: block; margin-bottom: 4px; color: var(--personal); font-size: 12px; font-weight: 500; }
+.letter-correspondents { margin: 0 56px 4px 72px; color: var(--personal); font-size: 13px; font-weight: 500; }
+.handwritten-line.believe-full { width: 100%; margin: 0; }
+.handwritten-line.postcard-full { width: 100%; margin: 0; }
+.postcard-full .handwritten-glyph { border-radius: 12px; }

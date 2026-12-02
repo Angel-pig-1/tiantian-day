@@ -328,7 +328,7 @@ function initLetter() {
       button.setAttribute('aria-label', `阅读${item.title}，${item.date}`);
       button.innerHTML = `
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
-        <span class="archive-card-copy"><span class="archive-card-title">${item.title}</span><span class="archive-card-preview">${item.preview}</span></span>
+        <span class="archive-card-copy"><span class="archive-card-author">${item.author || '天天 → 晴晴'}</span><span class="archive-card-title">${item.title}</span><span class="archive-card-preview">${item.preview}</span></span>
         <span class="archive-card-date">${item.date}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
       `;
@@ -415,7 +415,8 @@ function initLetter() {
     letterView.hidden = false;
     dialog.classList.add('is-reading');
     backButton.focus({ preventScroll: true });
-    document.querySelector('#letter-date').textContent = item.date;
+    document.querySelector('#letter-correspondents').textContent = item.author || '天天 → 晴晴';
+    document.querySelector('#letter-date').textContent = item.detailDate || item.date;
     document.querySelector('#letter-detail-title').textContent = item.title;
     const body = document.querySelector('#letter-body');
     body.replaceChildren();
