@@ -194,6 +194,15 @@
       </form>
       <p class="health-announcement" id="health-announcement" aria-live="polite"></p>
 
+      <details class="health-sync" id="health-sync">
+        <summary><span class="sync-indicator" id="sync-indicator"></span><span id="sync-status">正在连接云同步…</span><span class="sync-summary-detail">同步与备份</span></summary>
+        <div class="sync-content">
+          <label>同步码<div class="sync-code-row"><input id="health-sync-code" type="text" readonly value="正在生成…"><button type="button" id="health-sync-copy">复制</button></div></label>
+          <p>同步码就是访问钥匙，持有它的人可以查看和修改这份公共 JSON 记录。</p>
+          <label>在其他设备恢复<div class="sync-code-row"><input id="health-sync-import" type="text" placeholder="粘贴同步码"><button type="button" id="health-sync-load">载入</button></div></label>
+        </div>
+      </details>
+
       <div class="records-surface">
         <div class="records-tabs" id="records-tabs" role="tablist" aria-label="记录统计周期">
           <button type="button" role="tab" data-period="day" aria-selected="true">日</button>

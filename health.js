@@ -1,5 +1,14 @@
 (() => {
   const storageKey = 'tiantian-health-v1';
+  const syncIdKey = 'tiantian-health-sync-id';
+  const deletedKey = 'tiantian-health-deleted';
+  const apiBase = 'https://api.restful-api.dev/objects';
+  let syncId = localStorage.getItem(syncIdKey) || '';
+  let deleted = loadDeleted();
+  let syncing = false;
+  let syncPending = false;
+  let syncTimer;
+  let syncWaiters = [];
   const typeMeta = {
     routine: { label: '规律作息', short: '作息' },
     noHeadache: { label: '今天没头痛', short: '舒适' },
@@ -28,12 +37,111 @@
     }
   }
 
-  function saveEntries() {
+  function loadDeleted() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(deletedKey) || '{}');
+      return stored && typeof stored === 'object' ? stored : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function writeLocal() {
     try {
       localStorage.setItem(storageKey, JSON.stringify(entries));
+      localStorage.setItem(deletedKey, JSON.stringify(deleted));
     } catch {
       announce('浏览器没有允许保存，请检查隐私设置。');
     }
+  }
+
+  function setSyncStatus(text, state) {
+    document.querySelector('#sync-status').textContent = text;
+    document.querySelector('#sync-indicator').className = `sync-indicator is-${state}`;
+  }
+
+  function queueSync() {
+    setSyncStatus('等待同步…', 'pending');
+    window.clearTimeout(syncTimer);
+    syncTimer = window.setTimeout(syncNow, 700);
+  }
+
+  function saveEntries() {
+    writeLocal();
+    queueSync();
+  }
+
+  async function remoteRequest(path = '', options = {}) {
+    const response = await fetch(`${apiBase}${path}`, {
+      ...options,
+      headers: { 'Content-Type': 'application/json', ...(options.headers || {}) }
+    });
+    if (!response.ok) throw new Error(`Sync failed: ${response.status}`);
+    return response.status === 204 ? {} : response.json();
+  }
+
+  function mergeData(remoteEntries = [], remoteDeleted = {}) {
+    const merged = new Map();
+    const deletedTimes = { ...remoteDeleted, ...deleted };
+    [...remoteEntries, ...entries].forEach(item => {
+      const current = merged.get(item.id);
+      const itemTime = new Date(item.updatedAt || item.at).getTime();
+      const currentTime = current ? new Date(current.updatedAt || current.at).getTime() : 0;
+      if (!current || itemTime >= currentTime) merged.set(item.id, item);
+    });
+    Object.keys(deletedTimes).forEach(key => { deleted[key] = deletedTimes[key]; });
+    return [...merged.values()].filter(item => !deleted[item.id]);
+  }
+
+  async function syncNow() {
+    if (syncing) {
+      syncPending = true;
+      return new Promise(resolve => syncWaiters.push(resolve));
+    }
+    if (!navigator.onLine) {
+      setSyncStatus('离线保存中，联网后补传', 'offline');
+      return;
+    }
+    syncing = true;
+    setSyncStatus('正在同步…', 'pending');
+    try {
+      if (!syncId) {
+        const created = await remoteRequest('', {
+          method: 'POST',
+          body: JSON.stringify({ name: storageKey, data: { entries: [], deleted: {}, updatedAt: new Date().toISOString() } })
+        });
+        syncId = created.id;
+        localStorage.setItem(syncIdKey, syncId);
+      }
+      document.querySelector('#health-sync-code').value = syncId;
+      const remote = await remoteRequest(`/${syncId}`);
+      entries = mergeData(remote.data?.entries || [], remote.data?.deleted || {});
+      writeLocal();
+      render();
+      await remoteRequest(`/${syncId}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ data: { entries, deleted, updatedAt: new Date().toISOString() } })
+      });
+      const time = new Intl.DateTimeFormat('zh-CN', { hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date());
+      setSyncStatus(`已同步 · ${time}`, 'synced');
+    } catch {
+      setSyncStatus('同步暂不可用，记录已保存在本机', 'offline');
+    } finally {
+      syncing = false;
+      const waiters = syncWaiters;
+      syncWaiters = [];
+      if (syncPending) {
+        syncPending = false;
+        syncNow().then(() => waiters.forEach(resolve => resolve()));
+      } else {
+        waiters.forEach(resolve => resolve());
+      }
+    }
+  }
+
+  function markDeleted(ids) {
+    const now = new Date().toISOString();
+    ids.forEach(key => { deleted[key] = now; });
   }
 
   function announce(message) {
@@ -121,6 +229,19 @@
     return entries.filter(item => dateKey(new Date(item.at)) === key);
   }
 
+  function healthStatus(items) {
+    const good = ['routine', 'noHeadache', 'workout'].filter(type => items.some(item => item.type === type)).length;
+    const headache = items.some(item => item.type === 'headache');
+    const level = good === 3 ? 'all' : good === 2 ? 'some' : good === 1 ? 'one' : 'empty';
+    const label = `${good ? `${good} 项良好状态` : '没有良好状态记录'}${headache ? '，有头痛记录' : ''}`;
+    return { level, headache, label };
+  }
+
+  function statusDot(items) {
+    const status = healthStatus(items);
+    return `<i class="health-status-dot status-${status.level} ${status.headache ? 'has-headache' : ''}" title="${status.label}"></i>`;
+  }
+
   function renderWeekChart() {
     const { start } = getRange();
     const weekdays = ['一', '二', '三', '四', '五', '六', '日'];
@@ -129,7 +250,7 @@
       const key = dateKey(date);
       const items = dayItems(key);
       const count = items.length;
-      return `<button type="button" class="records-chart-day ${key === dateKey(new Date()) ? 'is-today' : ''}" data-drill-date="${key}"><span>周${weekday}</span><strong>${count}</strong><small>${count ? `${items.filter(item => item.type !== 'headache').length} 次坚持` : '无记录'}</small></button>`;
+      return `<button type="button" class="records-chart-day ${key === dateKey(new Date()) ? 'is-today' : ''}" data-drill-date="${key}"><span>周${weekday}</span><strong>${count}</strong><span class="records-day-status">${statusDot(items)}<small>${count ? `${items.filter(item => item.type !== 'headache').length} 次坚持` : '无记录'}</small></span></button>`;
     }).join('')}</div>`;
   }
 
@@ -143,10 +264,10 @@
       const date = new Date(start.getFullYear(), start.getMonth(), day);
       const key = dateKey(date);
       const items = dayItems(key);
-      const dots = Object.keys(typeMeta).filter(type => items.some(item => item.type === type)).map(type => `<i class="dot-${type}"></i>`).join('');
-      cells.push(`<button type="button" class="records-calendar-day ${key === dateKey(new Date()) ? 'is-today' : ''}" data-drill-date="${key}" aria-label="${day} 日，${items.length} 条记录"><span>${day}</span><span class="records-calendar-dots">${dots}</span></button>`);
+      const status = healthStatus(items);
+      cells.push(`<button type="button" class="records-calendar-day ${key === dateKey(new Date()) ? 'is-today' : ''}" data-drill-date="${key}" aria-label="${day} 日，${status.label}"><span>${day}</span><span class="records-calendar-dots">${statusDot(items)}</span></button>`);
     }
-    chart.innerHTML = `<div class="records-calendar-weekdays">${['一','二','三','四','五','六','日'].map(day => `<span>${day}</span>`).join('')}</div><div class="records-calendar">${cells.join('')}</div>`;
+    chart.innerHTML = `<div class="records-calendar-weekdays">${['一','二','三','四','五','六','日'].map(day => `<span>${day}</span>`).join('')}</div><div class="records-calendar">${cells.join('')}</div><div class="records-calendar-legend"><span><i class="health-status-dot status-all"></i>全部坚持</span><span><i class="health-status-dot status-some"></i>两项良好</span><span><i class="health-status-dot status-one"></i>一项良好</span><span><i class="health-status-dot status-empty has-headache"></i>有头痛</span></div>`;
   }
 
   function renderYearChart() {
@@ -210,6 +331,7 @@
       const existing = entries.filter(item => item.type === type && dateKey(new Date(item.at)) === today);
       if (existing.length) {
         const ids = new Set(existing.map(item => item.id));
+        markDeleted(existing.map(item => item.id));
         entries = entries.filter(item => !ids.has(item.id));
         announce(`已撤销今天的${typeMeta[type].label}记录。`);
       } else {
@@ -217,7 +339,7 @@
           announce('今天已经有头痛记录，先不用标记“没头痛”哦。');
           return;
         }
-        entries.push({ id: id(), type, at: new Date().toISOString() });
+        entries.push({ id: id(), type, at: new Date().toISOString(), updatedAt: new Date().toISOString() });
         announce(`已记下：${typeMeta[type].label}。`);
       }
       saveEntries();
@@ -236,9 +358,10 @@
     const date = new Date(timeInput.value);
     if (Number.isNaN(date.getTime())) return;
     const key = dateKey(date);
+    markDeleted(entries.filter(item => item.type === 'noHeadache' && dateKey(new Date(item.at)) === key).map(item => item.id));
     entries = entries.filter(item => !(item.type === 'noHeadache' && dateKey(new Date(item.at)) === key));
     entries.push({
-      id: id(), type: 'headache', at: date.toISOString(),
+      id: id(), type: 'headache', at: date.toISOString(), updatedAt: new Date().toISOString(),
       level: new FormData(form).get('headache-level'),
       note: document.querySelector('#headache-note').value.trim()
     });
@@ -300,16 +423,60 @@
   list.addEventListener('click', event => {
     const button = event.target.closest('[data-delete-record]');
     if (!button) return;
+    markDeleted([button.dataset.deleteRecord]);
     entries = entries.filter(item => item.id !== button.dataset.deleteRecord);
     saveEntries();
     render();
     announce('这条记录已删除。');
   });
+  document.querySelector('#health-sync-copy').addEventListener('click', async () => {
+    if (!syncId) return;
+    const input = document.querySelector('#health-sync-code');
+    try {
+      await navigator.clipboard.writeText(syncId);
+      announce('同步码已复制，请妥善保存。');
+    } catch {
+      input.select();
+      document.execCommand('copy');
+      announce('同步码已复制，请妥善保存。');
+    }
+  });
+
+  document.querySelector('#health-sync-load').addEventListener('click', async () => {
+    const input = document.querySelector('#health-sync-import');
+    const code = input.value.trim();
+    if (!/^[a-f0-9]{32}$/i.test(code)) {
+      announce('请粘贴完整的同步码。');
+      return;
+    }
+    try {
+      const remote = await remoteRequest(`/${code}`);
+      if (remote.name !== storageKey) throw new Error('Invalid sync code');
+      syncId = code;
+      localStorage.setItem(syncIdKey, syncId);
+      document.querySelector('#health-sync-code').value = syncId;
+      await syncNow();
+      input.value = '';
+      announce('已载入这份云端记录。');
+    } catch {
+      announce('没有找到这份记录，请检查同步码。');
+    }
+  });
+
+  window.addEventListener('online', syncNow);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) syncNow();
+  });
+  window.setInterval(syncNow, 60000);
   window.addEventListener('storage', event => {
-    if (event.key !== storageKey) return;
-    entries = loadEntries();
+    if (event.key === storageKey) entries = loadEntries();
+    else if (event.key === deletedKey) deleted = loadDeleted();
+    else if (event.key === syncIdKey) syncId = localStorage.getItem(syncIdKey) || '';
+    else return;
     render();
   });
 
   render();
+  if (syncId) document.querySelector('#health-sync-code').value = syncId;
+  syncNow();
 })();
