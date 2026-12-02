@@ -360,7 +360,10 @@ function initLetter() {
     image.draggable = false;
     image.setAttribute('aria-hidden', 'true');
     row.appendChild(image);
-    (line.steps || [16, 36, 60, 82, 100]).forEach(position => writingFrames.push({ image, position }));
+    const steps = line.steps || (line.stepCount
+      ? Array.from({ length: line.stepCount }, (_, index) => (line.stepStart || 0) + (100 - (line.stepStart || 0)) * (index + 1) / line.stepCount)
+      : [16, 36, 60, 82, 100]);
+    steps.forEach(position => writingFrames.push({ image, position }));
     body.appendChild(row);
   }
 

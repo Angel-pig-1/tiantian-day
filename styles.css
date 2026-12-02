@@ -556,3 +556,10 @@ body.letter-open { overflow: hidden; }
 }
 
 .letter-dialog:not(.is-reading) .letter-back { display: none; }
+
+.handwritten-line.believe-salutation { width: 24%; margin-bottom: 16px; }
+.handwritten-line.believe-line-1, .handwritten-line.believe-line-2 { width: 100%; margin: 0; }
+.handwritten-line.believe-art { width: 45%; margin: 16px 0 0 8px; }
+@media (min-width: 640px) {
+  .handwritten-line.believe-art { width: 38%; }
+}
