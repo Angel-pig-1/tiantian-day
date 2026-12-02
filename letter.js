@@ -12,9 +12,9 @@ const letterArchive = [
     kind: 'drawing',
     name: 'postcard-full',
     text: '晴晴写给天天的明信片。我爱你，我想要明亮的日子，和你一起。',
-    src: 'assets/letter/postcard.webp',
-    width: 1600,
-    height: 1120,
+    src: 'assets/letter/postcard.jpg',
+    width: 1200,
+    height: 840,
     stepCount: 30
   },
   {
