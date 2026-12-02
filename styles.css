@@ -779,3 +779,6 @@ body.letter-open { overflow: hidden; }
 .sync-code-row input { min-width: 0; flex: 1; min-height: 44px; padding: 8px 12px; border: 1px solid var(--separator); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-size: 14px; }
 .sync-code-row button { flex: 0 0 auto; min-width: 64px; min-height: 44px; border: 0; border-radius: 12px; background: var(--accent-fill); color: var(--button-text); font-size: 14px; font-weight: 600; cursor: pointer; }
 @media (prefers-reduced-transparency: reduce) { .health-sync { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+.handwritten-line.love-page-1, .handwritten-line.love-page-2, .handwritten-line.love-page-3 { width: 100%; margin: 0 0 20px; }
+.handwritten-line.love-page-3 { margin-bottom: 0; }

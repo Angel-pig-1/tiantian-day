@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v16';
+const CACHE = 'tiantian-day-v17';
 const ASSETS = [
   './',
   './index.html',
@@ -27,7 +27,10 @@ const ASSETS = [
   './assets/letter/note-line-1.webp',
   './assets/letter/note-line-2.webp',
   './assets/letter/note-line-3.webp',
-  './assets/letter/believe-full.webp'
+  './assets/letter/believe-full.webp',
+  './assets/letter/love-page-1.webp',
+  './assets/letter/love-page-2.webp',
+  './assets/letter/love-page-3.webp'
 ];
 const CORE_FILES = ['styles.css', 'app.js', 'health.js', 'letter.js', 'manifest.webmanifest'];
 
