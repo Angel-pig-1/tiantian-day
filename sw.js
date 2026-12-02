@@ -1,9 +1,10 @@
-const CACHE = 'tiantian-day-v12';
+const CACHE = 'tiantian-day-v13';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './health.js',
   './letter.js',
   './manifest.webmanifest',
   './assets/icon-180.png',
@@ -28,7 +29,7 @@ const ASSETS = [
   './assets/letter/note-line-3.webp',
   './assets/letter/believe-full.webp'
 ];
-const CORE_FILES = ['styles.css', 'app.js', 'letter.js', 'manifest.webmanifest'];
+const CORE_FILES = ['styles.css', 'app.js', 'health.js', 'letter.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
