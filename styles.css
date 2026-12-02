@@ -652,3 +652,102 @@ body.letter-open { overflow: hidden; }
 @media (prefers-reduced-transparency: reduce) {
   .health-action, .headache-form, .records-surface { background: var(--surface); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+:root {
+  --glass: linear-gradient(135deg, rgba(255,255,255,.64), rgba(255,250,252,.40));
+  --glass-nav: linear-gradient(135deg, rgba(255,248,251,.66), rgba(255,240,245,.42));
+  --glass-inner: rgba(255,255,255,.30);
+  --glass-border: rgba(255,255,255,.68);
+  --glass-highlight: rgba(255,255,255,.72);
+  --glass-shadow: 0 8px 24px rgba(65,38,46,.055), inset 0 1px 0 var(--glass-highlight);
+}
+.site-header, .mobile-nav {
+  border-color: var(--glass-border);
+  background: var(--glass-nav);
+  box-shadow: 0 8px 24px rgba(0,0,0,.06), inset 0 1px 0 var(--glass-highlight);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+}
+.summary-card, .week-panel, .care-grid, .health-action, .headache-form, .records-surface, .archive-card, .schedule-item.is-current {
+  border-color: var(--glass-border);
+  background: var(--glass);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: blur(28px) saturate(185%);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+}
+.care-grid .care-card { background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.week-tabs, .records-tabs, .desktop-nav { border: 1px solid rgba(255,255,255,.36); background: rgba(255,255,255,.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.42); }
+.records-stat, .records-chart-day, .records-year-grid button { border: 1px solid rgba(255,255,255,.32); background: var(--glass-inner); box-shadow: inset 0 1px 0 rgba(255,255,255,.38); }
+.records-calendar-day:hover { background: rgba(255,255,255,.44); }
+.week-tab[aria-selected="true"], .records-tabs button[aria-selected="true"], .nav-link.active, .mobile-nav-link.active {
+  border-color: rgba(255,255,255,.48);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.58), 0 2px 8px rgba(80,42,53,.06);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+.primary-button, .icon-button, .letter-close {
+  border-color: rgba(255,255,255,.58);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.56), 0 4px 16px rgba(70,38,48,.07);
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+}
+.letter-sheet {
+  border-color: rgba(255,255,255,.72);
+  box-shadow: 0 24px 80px rgba(25,12,17,.20), inset 0 1px 0 rgba(255,255,255,.78);
+  backdrop-filter: blur(36px) saturate(155%);
+  -webkit-backdrop-filter: blur(36px) saturate(155%);
+}
+.letter-dialog::backdrop { backdrop-filter: blur(22px) saturate(125%); -webkit-backdrop-filter: blur(22px) saturate(125%); }
+.week-section { background: rgba(242,242,244,.48); }
+
+@media (min-width: 640px) {
+  .care-grid .care-card {
+    border-color: var(--glass-border);
+    background: var(--glass);
+    box-shadow: var(--glass-shadow);
+    backdrop-filter: blur(28px) saturate(185%);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --glass: linear-gradient(135deg, rgba(48,39,43,.64), rgba(28,28,30,.42));
+    --glass-nav: linear-gradient(135deg, rgba(62,42,51,.64), rgba(35,27,32,.46));
+    --glass-inner: rgba(255,255,255,.065);
+    --glass-border: rgba(255,255,255,.18);
+    --glass-highlight: rgba(255,255,255,.16);
+    --glass-shadow: 0 8px 24px rgba(0,0,0,.14), inset 0 1px 0 var(--glass-highlight);
+  }
+  .week-section { background: rgba(44,44,46,.42); }
+  .week-tabs, .records-tabs, .desktop-nav { border-color: rgba(255,255,255,.10); background: rgba(255,255,255,.055); box-shadow: inset 0 1px 0 rgba(255,255,255,.09); }
+  .records-stat, .records-chart-day, .records-year-grid button { border-color: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+  .week-tab[aria-selected="true"], .records-tabs button[aria-selected="true"], .nav-link.active, .mobile-nav-link.active { border-color: rgba(255,255,255,.12); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+  .letter-sheet { border-color: rgba(255,255,255,.46); box-shadow: 0 24px 80px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.64); }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .summary-card, .week-panel, .care-grid, .care-card, .health-action, .headache-form, .records-surface, .archive-card, .schedule-item.is-current, .site-header, .mobile-nav { background: #FFF9FB; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: #FFFFFF; --glass-nav: #FFFFFF; --glass-inner: #F2F2F4; }
+  .summary-card, .week-panel, .care-grid, .care-card, .health-action, .headache-form, .records-surface, .archive-card, .schedule-item.is-current, .site-header, .mobile-nav, .primary-button, .icon-button, .letter-sheet { backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+  .letter-dialog::backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+
+@media (prefers-contrast: more) {
+  :root { --glass: #FFFFFF; --glass-nav: #FFFFFF; --glass-border: currentColor; }
+}
+
+@media (prefers-color-scheme: dark) and (prefers-reduced-transparency: reduce) {
+  :root { --glass: #1C1C1E; --glass-nav: #1C1C1E; --glass-inner: #2C2C2E; }
+}
+@media (prefers-color-scheme: dark) and (prefers-contrast: more) {
+  :root { --glass: #1C1C1E; --glass-nav: #1C1C1E; }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (prefers-color-scheme: dark) {
+    .summary-card, .week-panel, .care-grid, .care-card, .health-action, .headache-form, .records-surface, .archive-card, .schedule-item.is-current, .site-header, .mobile-nav { background: #1C1C1E; }
+  }
+}
