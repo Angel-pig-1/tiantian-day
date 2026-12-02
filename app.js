@@ -372,7 +372,7 @@ function initLetter() {
     writingTimers = [];
   }
 
-  async function writeLetter() {
+  function writeLetter(delay = 85) {
     clearWriting();
     const images = [...letterView.querySelectorAll('.handwritten-glyph')];
     images.forEach(image => {
@@ -384,12 +384,12 @@ function initLetter() {
       return;
     }
     dialog.classList.add('is-writing');
-    await Promise.all(images.map(image => image.decode().catch(() => {})));
+    images.forEach(image => image.decode().catch(() => {}));
     if (!dialog.open || letterView.hidden) return;
     writingFrames.forEach((frame, index) => {
       writingTimers.push(window.setTimeout(() => {
         frame.image.style.clipPath = `inset(0 ${100 - frame.position}% 0 0)`;
-      }, index * 85));
+      }, index * delay));
     });
   }
 
@@ -426,7 +426,7 @@ function initLetter() {
     else appendLine(body, { ...item, text: `${item.title}。${item.preview}` }, 'drawing-line');
     sheet.scrollTop = 0;
     updateScrollState();
-    writeLetter();
+    writeLetter(item.writeDelay || 85);
   }
 
   function openLetter() {

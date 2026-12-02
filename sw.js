@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v11';
+const CACHE = 'tiantian-day-v12';
 const ASSETS = [
   './',
   './index.html',
@@ -26,8 +26,7 @@ const ASSETS = [
   './assets/letter/note-line-1.webp',
   './assets/letter/note-line-2.webp',
   './assets/letter/note-line-3.webp',
-  './assets/letter/believe-full.webp',
-  './assets/letter/postcard.jpg'
+  './assets/letter/believe-full.webp'
 ];
 const CORE_FILES = ['styles.css', 'app.js', 'letter.js', 'manifest.webmanifest'];
 
