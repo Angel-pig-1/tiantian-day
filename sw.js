@@ -1,10 +1,12 @@
-const CACHE = 'tiantian-day-v17';
+const CACHE = 'tiantian-day-v18';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './health.js',
+  './gallery.js',
+  './gallery-data.js',
   './letter.js',
   './manifest.webmanifest',
   './assets/icon-180.png',
@@ -30,9 +32,13 @@ const ASSETS = [
   './assets/letter/believe-full.webp',
   './assets/letter/love-page-1.webp',
   './assets/letter/love-page-2.webp',
-  './assets/letter/love-page-3.webp'
+  './assets/letter/love-page-3.webp',
+  './assets/gallery/photo-01-thumb.webp',
+  './assets/gallery/photo-02-thumb.webp',
+  './assets/gallery/photo-03-thumb.webp',
+  './assets/gallery/photo-04-thumb.webp'
 ];
-const CORE_FILES = ['styles.css', 'app.js', 'health.js', 'letter.js', 'manifest.webmanifest'];
+const CORE_FILES = ['styles.css', 'app.js', 'health.js', 'gallery.js', 'gallery-data.js', 'letter.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

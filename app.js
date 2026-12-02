@@ -246,7 +246,7 @@ function initPhotos() {
 
 function initNavigation() {
   const links = [...document.querySelectorAll('.nav-link, .mobile-nav-link')];
-  const sections = ['now', 'day', 'week', 'records'].map(id => document.getElementById(id));
+  const sections = ['now', 'day', 'week', 'gallery', 'records'].map(id => document.getElementById(id));
   let ticking = false;
   let navigationLockedUntil = 0;
   let navigationLockTimer;
