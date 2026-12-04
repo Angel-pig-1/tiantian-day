@@ -820,3 +820,49 @@ body.photo-open { overflow: hidden; }
 @media (prefers-reduced-transparency: reduce) {
   .photo-viewer::backdrop { background: rgba(12,10,12,.92); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
+
+.gallery-view-tabs { display: grid; grid-template-columns: repeat(2,1fr); width: min(100%,320px); margin-bottom: 24px; padding: 4px; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass); box-shadow: var(--glass-shadow); }
+.gallery-view-tabs button { min-height: 44px; border: 0; border-radius: 12px; background: transparent; color: var(--text-secondary); font-size: 15px; font-weight: 500; cursor: pointer; }
+.gallery-view-tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.birthday-banner { margin-bottom: 16px; padding: 24px; border: 1px solid rgba(255,255,255,.28); border-radius: 20px; background: linear-gradient(135deg, rgba(100,47,65,.86), rgba(49,32,47,.78)); color: white; box-shadow: var(--glass-shadow); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+.birthday-banner p { margin: 0 0 8px; color: rgba(255,255,255,.74); font-size: 13px; }
+.birthday-banner h3 { margin: 0 0 20px; font-size: 30px; font-weight: 600; }
+.birthday-banner a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid rgba(255,255,255,.36); border-radius: 999px; background: rgba(255,255,255,.12); font-size: 14px; font-weight: 500; }
+.vinyl-player-card { overflow: hidden; padding: 20px; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; background: linear-gradient(145deg, rgba(28,23,27,.94), rgba(47,32,40,.88)); color: white; box-shadow: 0 16px 48px rgba(20,10,15,.16), inset 0 1px 0 rgba(255,255,255,.14); }
+.vinyl-visual { position: relative; height: 340px; margin-bottom: 24px; }
+.vinyl-cover { position: absolute; z-index: 2; top: 24px; left: 4px; width: 62%; max-width: 250px; aspect-ratio: 1; padding: 8px; border: 1px solid rgba(255,255,255,.24); border-radius: 12px; background: rgba(255,255,255,.12); box-shadow: 0 12px 32px rgba(0,0,0,.28); }
+.vinyl-cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; }
+.vinyl-disc { position: absolute; z-index: 1; top: 12px; right: 0; width: 68%; max-width: 270px; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #40363d, #0B0A0B 58%, #211B20); box-shadow: 0 12px 32px rgba(0,0,0,.36); }
+.vinyl-grooves { position: absolute; inset: 4px; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0, transparent 4px, rgba(255,255,255,.055) 5px, transparent 6px); }
+.vinyl-disc > img { position: absolute; top: 50%; left: 50%; width: 48%; height: 48%; border: 2px solid rgba(255,255,255,.4); border-radius: 50%; object-fit: cover; transform: translate(-50%,-50%); }
+.vinyl-hole { position: absolute; z-index: 2; top: 50%; left: 50%; width: 10px; height: 10px; border-radius: 50%; background: #F8ECEF; transform: translate(-50%,-50%); }
+.vinyl-disc.is-spinning { animation: vinyl-spin 5s linear infinite; }
+@keyframes vinyl-spin { to { transform: rotate(360deg); } }
+.vinyl-tonearm { position: absolute; z-index: 3; top: 0; right: 8px; width: 56px; height: 104px; border-top: 7px solid #B7A9B0; border-left: 7px solid #B7A9B0; border-radius: 24px 0 0 0; transform: rotate(-12deg); transform-origin: top right; transition: transform 220ms var(--ease-standard); }
+.vinyl-tonearm span { position: absolute; bottom: 0; left: -12px; width: 18px; height: 24px; border-radius: 4px; background: #D8CBD1; }
+.vinyl-visual.is-playing .vinyl-tonearm { transform: rotate(8deg); }
+.vinyl-kicker { margin: 0 0 8px; color: #D8A0AE; font-size: 12px; letter-spacing: .08em; }
+.vinyl-controls > h3 { margin: 0 0 8px; font-size: 28px; font-weight: 600; line-height: 1.25; }
+.vinyl-caption { min-height: 48px; margin: 0 0 20px; color: rgba(255,255,255,.66); font-size: 15px; }
+.vinyl-audio-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+.vinyl-audio-row button { display: grid; place-items: center; flex: 0 0 auto; width: 52px; height: 52px; padding: 0; border: 1px solid rgba(255,255,255,.28); border-radius: 50%; background: #D8A0AE; color: #281B22; cursor: pointer; }
+.vinyl-audio-row button svg { width: 22px; height: 22px; }
+.vinyl-audio-row strong, .vinyl-audio-row span { display: block; }
+.vinyl-audio-row strong { font-size: 16px; }
+.vinyl-audio-row span { color: rgba(255,255,255,.6); font-size: 13px; }
+#vinyl-progress { width: 100%; accent-color: #D8A0AE; cursor: pointer; }
+.vinyl-time { display: flex; justify-content: space-between; margin-top: 4px; color: rgba(255,255,255,.56); font-size: 12px; font-variant-numeric: tabular-nums; }
+.vinyl-status { min-height: 20px; margin: 8px 0 0; color: #F0A6BB; font-size: 13px; }
+.vinyl-shelf { display: flex; gap: 12px; margin-top: 16px; padding: 4px 4px 12px; overflow-x: auto; scroll-snap-type: x proximity; }
+.vinyl-shelf-item { flex: 0 0 128px; padding: 8px; border: 1px solid var(--glass-border); border-radius: 16px; background: var(--glass); color: var(--text); text-align: left; scroll-snap-align: start; cursor: pointer; }
+.vinyl-shelf-item[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.vinyl-shelf-item img { width: 100%; height: 96px; object-fit: cover; border-radius: 12px; }
+.vinyl-shelf-item span { display: block; margin-top: 8px; font-size: 13px; line-height: 1.4; }
+@media (min-width: 768px) {
+  .vinyl-player-card { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center; padding: 32px; }
+  .vinyl-visual { height: 360px; margin: 0; }
+  .vinyl-controls > h3 { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vinyl-disc.is-spinning { animation: none; }
+}

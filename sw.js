@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v18';
+const CACHE = 'tiantian-day-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,8 @@ const ASSETS = [
   './health.js',
   './gallery.js',
   './gallery-data.js',
+  './vinyl.js',
+  './vinyl-data.js',
   './letter.js',
   './manifest.webmanifest',
   './assets/icon-180.png',
@@ -38,7 +40,7 @@ const ASSETS = [
   './assets/gallery/photo-03-thumb.webp',
   './assets/gallery/photo-04-thumb.webp'
 ];
-const CORE_FILES = ['styles.css', 'app.js', 'health.js', 'gallery.js', 'gallery-data.js', 'letter.js', 'manifest.webmanifest'];
+const CORE_FILES = ['styles.css', 'app.js', 'health.js', 'gallery.js', 'gallery-data.js', 'vinyl.js', 'vinyl-data.js', 'letter.js', 'manifest.webmanifest'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -70,6 +72,7 @@ async function networkFirst(request, isPage) {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
   const url = new URL(event.request.url);
+  if (event.request.headers.has('range')) return;
   const isPage = event.request.mode === 'navigate';
   const isCore = CORE_FILES.some(file => url.pathname.endsWith(`/${file}`));
   if (isPage || isCore) {

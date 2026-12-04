@@ -162,7 +162,36 @@
         </div>
         <p class="section-intro">每一次按下快门，<br>都是想把你留在身边。</p>
       </div>
-      <div class="photo-wall" id="photo-wall" aria-label="天天和晴晴的照片墙"></div>
+      <div class="gallery-view-tabs" role="tablist" aria-label="照片展示方式">
+        <button type="button" role="tab" data-gallery-view="wall" aria-selected="true">照片墙</button>
+        <button type="button" role="tab" data-gallery-view="vinyl" aria-selected="false">黑胶馆</button>
+      </div>
+      <div id="gallery-wall-view"><div class="photo-wall" id="photo-wall" aria-label="天天和晴晴的照片墙"></div></div>
+      <div class="vinyl-gallery" id="vinyl-view" hidden>
+        <div class="birthday-banner">
+          <p>晴晴的农历生日 · 2026.12.3</p>
+          <h3>生日快乐，晴晴。</h3>
+          <a href="https://tiantianheqingqing.ok.kimi.link" target="_blank" rel="noopener">打开生日纪念网站 ↗</a>
+        </div>
+        <div class="vinyl-player-card">
+          <div class="vinyl-visual">
+            <div class="vinyl-cover"><img id="vinyl-cover-image" alt="当前唱片封面"></div>
+            <div class="vinyl-disc" id="vinyl-disc"><div class="vinyl-grooves"></div><img id="vinyl-label-image" alt=""><span class="vinyl-hole"></span></div>
+            <div class="vinyl-tonearm" aria-hidden="true"><span></span></div>
+          </div>
+          <div class="vinyl-controls">
+            <p class="vinyl-kicker">OUR LITTLE RECORDS</p>
+            <h3 id="vinyl-title">生日这天，先拍一张</h3>
+            <p class="vinyl-caption" id="vinyl-caption">商店镜子前的生日合照</p>
+            <div class="vinyl-audio-row"><button id="vinyl-play" type="button" aria-label="播放 A Thousand Years"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z"/></svg></button><div><strong>A Thousand Years</strong><span>Christina Perri</span></div></div>
+            <input id="vinyl-progress" type="range" min="0" max="1000" value="0" aria-label="音乐播放进度" disabled>
+            <div class="vinyl-time"><span id="vinyl-current-time">00:00</span><span id="vinyl-duration">04:45</span></div>
+            <p class="vinyl-status" id="vinyl-status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="vinyl-shelf" id="vinyl-shelf" aria-label="选择照片唱片"></div>
+        <audio id="vinyl-audio" preload="metadata" src="assets/audio/a-thousand-years.m4a"></audio>
+      </div>
     </section>
 
     <section class="section health-section" id="records" aria-labelledby="records-title">
@@ -305,7 +334,9 @@
 
   <script src="letter.js" defer></script>
   <script src="gallery-data.js" defer></script>
+  <script src="vinyl-data.js" defer></script>
   <script src="gallery.js" defer></script>
+  <script src="vinyl.js" defer></script>
   <script src="app.js" defer></script>
   <script src="health.js" defer></script>
 </body>
