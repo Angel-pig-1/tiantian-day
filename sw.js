@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v20';
+const CACHE = 'tiantian-day-v21';
 const ASSETS = [
   './',
   './index.html',
