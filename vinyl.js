@@ -9,9 +9,11 @@
   const progress = document.querySelector('#vinyl-progress');
   const status = document.querySelector('#vinyl-status');
   let selected = 0;
+  let vinylVisible = false;
 
   function selectView(view) {
     const vinyl = view === 'vinyl';
+    vinylVisible = vinyl;
     wallView.hidden = vinyl;
     vinylView.hidden = !vinyl;
     tabs.forEach(tab => {
@@ -19,6 +21,18 @@
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
     });
+    if (vinylVisible) upgradeRecord(selected);
+  }
+
+  function upgradeRecord(index) {
+    const record = vinylRecords[index];
+    const image = new Image();
+    image.src = record.thumb;
+    image.decode().then(() => {
+      if (!vinylVisible || selected !== index) return;
+      document.querySelector('#vinyl-cover-image').src = record.thumb;
+      document.querySelector('#vinyl-label-image').src = record.thumb;
+    }).catch(() => {});
   }
 
   tabs.forEach((tab, index) => {
@@ -35,14 +49,15 @@
   function selectRecord(index) {
     selected = index;
     const record = vinylRecords[index];
-    document.querySelector('#vinyl-cover-image').src = record.src;
+    document.querySelector('#vinyl-cover-image').src = record.preview;
     document.querySelector('#vinyl-cover-image').alt = record.alt;
-    document.querySelector('#vinyl-label-image').src = record.src;
+    document.querySelector('#vinyl-label-image').src = record.preview;
     document.querySelector('#vinyl-title').textContent = record.title;
     document.querySelector('#vinyl-caption').textContent = `${record.birthday ? '农历生日 · ' : ''}${record.alt}`;
     document.querySelectorAll('[data-vinyl-index]').forEach((button, buttonIndex) => {
       button.setAttribute('aria-pressed', String(buttonIndex === index));
     });
+    if (vinylVisible) upgradeRecord(index);
   }
 
   vinylRecords.forEach((record, index) => {
@@ -53,9 +68,8 @@
     button.setAttribute('aria-pressed', String(index === selected));
     button.setAttribute('aria-label', `选择唱片：${record.title}`);
     const image = document.createElement('img');
-    image.src = record.thumb;
+    image.src = record.preview;
     image.alt = '';
-    image.loading = 'lazy';
     image.width = 160;
     image.height = 160;
     const label = document.createElement('span');

@@ -6,6 +6,17 @@
   const counter = document.querySelector('#photo-viewer-counter');
   let current = 0;
   let gestureStart;
+  const thumbnailObserver = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const image = entry.target;
+      const source = image.dataset.thumbnail;
+      const preload = new Image();
+      preload.src = source;
+      preload.decode().then(() => { image.src = source; }).catch(() => {});
+      thumbnailObserver.unobserve(image);
+    });
+  }, { rootMargin: '600px 0px' }) : null;
 
   galleryPhotos.forEach((photo, index) => {
     const button = document.createElement('button');
@@ -14,12 +25,15 @@
     button.dataset.photoIndex = index;
     button.setAttribute('aria-label', `查看照片：${photo.alt}`);
     const image = document.createElement('img');
-    image.src = photo.thumb;
+    image.src = photo.preview;
+    image.dataset.thumbnail = photo.thumb;
     image.width = photo.width;
     image.height = photo.height;
     image.alt = photo.alt;
     image.loading = 'lazy';
     image.decoding = 'async';
+    image.addEventListener('error', () => { image.src = photo.preview; });
+    if (thumbnailObserver) thumbnailObserver.observe(image);
     button.appendChild(image);
     button.addEventListener('click', () => openPhoto(index));
     wall.appendChild(button);
@@ -28,7 +42,7 @@
   function updatePhoto() {
     const index = current;
     const photo = galleryPhotos[index];
-    viewerImage.src = photo.thumb;
+    viewerImage.src = photo.preview;
     viewerImage.alt = photo.alt;
     caption.textContent = photo.alt;
     counter.textContent = `${index + 1} / ${galleryPhotos.length}`;
