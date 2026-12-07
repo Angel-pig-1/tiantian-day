@@ -23,16 +23,18 @@
     button.type = 'button';
     button.className = 'photo-card';
     button.dataset.photoIndex = index;
+    button.style.aspectRatio = `${photo.width} / ${photo.height}`;
+    button.style.paddingTop = '0';
     button.setAttribute('aria-label', `查看照片：${photo.alt}`);
     const image = document.createElement('img');
-    image.src = photo.preview;
+    image.src = photo.preview || photo.thumb;
     image.dataset.thumbnail = photo.thumb;
     image.width = photo.width;
     image.height = photo.height;
     image.alt = photo.alt;
-    image.loading = 'lazy';
+    image.loading = 'eager';
     image.decoding = 'async';
-    image.addEventListener('error', () => { image.src = photo.preview; });
+    image.addEventListener('error', () => { image.src = photo.preview || photo.thumb; });
     if (thumbnailObserver) thumbnailObserver.observe(image);
     button.appendChild(image);
     button.addEventListener('click', () => openPhoto(index));
@@ -42,7 +44,7 @@
   function updatePhoto() {
     const index = current;
     const photo = galleryPhotos[index];
-    viewerImage.src = photo.preview;
+    viewerImage.src = photo.preview || photo.thumb;
     viewerImage.alt = photo.alt;
     caption.textContent = photo.alt;
     counter.textContent = `${index + 1} / ${galleryPhotos.length}`;

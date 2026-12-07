@@ -49,9 +49,9 @@
   function selectRecord(index) {
     selected = index;
     const record = vinylRecords[index];
-    document.querySelector('#vinyl-cover-image').src = record.preview;
+    document.querySelector('#vinyl-cover-image').src = record.preview || record.thumb;
     document.querySelector('#vinyl-cover-image').alt = record.alt;
-    document.querySelector('#vinyl-label-image').src = record.preview;
+    document.querySelector('#vinyl-label-image').src = record.preview || record.thumb;
     document.querySelector('#vinyl-title').textContent = record.title;
     document.querySelector('#vinyl-caption').textContent = `${record.birthday ? '农历生日 · ' : ''}${record.alt}`;
     document.querySelectorAll('[data-vinyl-index]').forEach((button, buttonIndex) => {
@@ -68,7 +68,7 @@
     button.setAttribute('aria-pressed', String(index === selected));
     button.setAttribute('aria-label', `选择唱片：${record.title}`);
     const image = document.createElement('img');
-    image.src = record.preview;
+    image.src = record.preview || record.thumb;
     image.alt = '';
     image.width = 160;
     image.height = 160;
