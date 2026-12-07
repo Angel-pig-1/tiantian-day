@@ -1,4 +1,4 @@
-const CACHE = 'tiantian-day-v21';
+const CACHE = 'tiantian-day-v22';
 const ASSETS = [
   './',
   './index.html',
@@ -35,6 +35,7 @@ const ASSETS = [
   './assets/letter/love-page-1.webp',
   './assets/letter/love-page-2.webp',
   './assets/letter/love-page-3.webp',
+  './assets/letter/snow-card.webp',
   './assets/gallery/photo-01-thumb.webp',
   './assets/gallery/photo-02-thumb.webp',
   './assets/gallery/photo-03-thumb.webp',
