@@ -14,9 +14,10 @@ const letterArchive = [
     name: 'snow-card',
     text: '晴晴画给天天的初雪贺卡，临江仙·初雪，北京的第一场雪。',
     src: 'assets/letter/snow-card.webp',
-    width: 1600,
-    height: 1120,
-    stepCount: 24
+    width: 1200,
+    height: 840,
+    stepCount: 18,
+    writeDelay: 55
   },
   {
     id: 'first-love-letter',

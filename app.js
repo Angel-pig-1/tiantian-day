@@ -431,6 +431,16 @@ function initLetter() {
 
   function openLetter() {
     if (dialog.open) return;
+    if (typeof letterArchive === 'undefined') {
+      const attempt = Number(trigger.dataset.loadAttempt || 0);
+      if (attempt > 30) return;
+      trigger.dataset.loadAttempt = attempt + 1;
+      trigger.setAttribute('aria-busy', 'true');
+      window.setTimeout(openLetter, 150);
+      return;
+    }
+    delete trigger.dataset.loadAttempt;
+    trigger.removeAttribute('aria-busy');
     buildArchive();
     showArchive();
     window.clearTimeout(closeTimer);

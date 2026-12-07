@@ -15,12 +15,10 @@
     button.setAttribute('aria-label', `查看照片：${photo.alt}`);
     const image = document.createElement('img');
     image.src = photo.thumb;
-    image.srcset = `${photo.thumb} 720w, ${photo.full} 1600w`;
-    image.sizes = '(max-width: 639px) 46vw, (max-width: 1023px) 30vw, 22vw';
     image.width = photo.width;
     image.height = photo.height;
     image.alt = photo.alt;
-    image.loading = index < 4 ? 'eager' : 'lazy';
+    image.loading = 'lazy';
     image.decoding = 'async';
     button.appendChild(image);
     button.addEventListener('click', () => openPhoto(index));
@@ -28,11 +26,17 @@
   });
 
   function updatePhoto() {
-    const photo = galleryPhotos[current];
-    viewerImage.src = photo.full;
+    const index = current;
+    const photo = galleryPhotos[index];
+    viewerImage.src = photo.thumb;
     viewerImage.alt = photo.alt;
     caption.textContent = photo.alt;
-    counter.textContent = `${current + 1} / ${galleryPhotos.length}`;
+    counter.textContent = `${index + 1} / ${galleryPhotos.length}`;
+    const full = new Image();
+    full.src = photo.full;
+    full.decode().then(() => {
+      if (current === index) viewerImage.src = photo.full;
+    }).catch(() => {});
   }
 
   function openPhoto(index) {

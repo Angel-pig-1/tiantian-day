@@ -478,5 +478,5 @@
 
   render();
   if (syncId) document.querySelector('#health-sync-code').value = syncId;
-  syncNow();
+  window.setTimeout(syncNow, 1200);
 })();
